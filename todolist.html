@@ -2,170 +2,98 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Lingnan ToDo List</title>
+    <title>ToDo List</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f7f7fa;
-            margin: 0;
-            padding: 0;
-        }
-        .container {
-            max-width: 500px;
-            margin: 40px auto;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.11);
-            padding: 30px;
-        }
-        h2 {
-            text-align: center;
-            color: #273c75;
-            margin-bottom: 20px;
-        }
-        textarea {
-            width: 100%;
-            padding: 10px;
-            font-size: 16px;
-            border-radius: 5px;
-            border: 1px solid #dcdde1;
-            margin-bottom: 10px;
-        }
-        .divButton {
-            margin-bottom: 10px;
-            text-align: center;
-        }
-        button {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 5px;
-            background: #273c75;
-            color: #fff;
-            font-size: 16px;
-            cursor: pointer;
-            margin-right: 8px;
-            margin-bottom: 10px;
-            transition: background 0.2s;
-        }
-        button:hover {
-            background: #192a56;
-        }
-        .email-btn {
-            background: #00a8ff;
-        }
-        .email-btn:hover {
-            background: #0097e6;
-        }
-        ol {
-            margin-top: 20px;
-            padding-left: 25px;
-        }
-        li {
-            font-size: 22px;
-            padding: 8px 0;
-            cursor: pointer;
-            border-bottom: 1px solid #f1f2f6;
-            transition: background 0.2s;
-        }
-        li.red { color: #e84118; }
-        li.black { color: #222; }
-        li.grey { color: #636e72; }
-        li.completed {
-            text-decoration: line-through;
-            color: #718093 !important;
-        }
-        li.hidden {
-            display: none;
-        }
+        textarea { width:100%; font-size:16px; }
+        li { font-size: 24px; margin-bottom: 8px; }
+        li.red { color: red; }
+        li.black { color: black; }
+        li.grey { color: grey; }
+        li.completed { text-decoration: line-through; color: #aaa !important; }
+        li.hidden { display: none; }
+        button { font-size: 16px; margin-right: 8px; margin-bottom: 8px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h2>Lingnan ToDo List</h2>
-        <textarea id='text' rows="3" placeholder="Lecture preparation: cloud computing, 1; Dinner with Prof. Wong, 2; Walk my dog, 3"></textarea> 
-        <div class='divButton'>
-            <button id='btn_add'>Add</button>
-            <button id='btn_hide'>Toggle</button>
-            <button class="email-btn" id="btn_email">Email</button>
-        </div>
-        <ol id='order_list'></ol>
+    <textarea id='text' rows="3" placeholder="Dinner, 1; Exercise, 2; Study, 3"></textarea>
+    <br/>
+    <div class='divButton'>
+        <button id='btn_add'>Add</button>
+        <button id='btn_hide'>Toggle</button>
+        <button id='btn_email'>Email</button>
     </div>
+    <ol id='order_list'></ol>
 <script>
-    // Helper: get color class from category
-    function getColorClass(category) {
-        if (category == "1") return "red";
-        if (category == "2") return "black";
-        if (category == "3") return "grey";
-        return "black"; // default
+function getColorClass(category) {
+    if (category == "1") return "red";
+    if (category == "2") return "black";
+    if (category == "3") return "grey";
+    return "black";
+}
+
+document.getElementById('btn_add').onclick = function() {
+    let input = document.getElementById('text').value.trim();
+    if (!input) return;
+    let items = input.split(';');
+    for (let item of items) {
+        let parts = item.split(',');
+        if (parts.length < 2) continue;
+        let content = parts[0].trim();
+        let category = parts[1].trim();
+        if (!content || !category) continue;
+        let li = document.createElement('li');
+        li.textContent = content;
+        li.className = getColorClass(category);
+
+        // Single click: toggle completed
+        li.onclick = function() {
+            li.classList.toggle('completed');
+            if (!showCompleted && li.classList.contains('completed')) {
+                li.classList.add('hidden');
+            } else {
+                li.classList.remove('hidden');
+            }
+        };
+
+        // Double click: confirm and delete
+        li.ondblclick = function() {
+            if (confirm("Delete this task?")) {
+                li.remove();
+            }
+        };
+
+        document.getElementById('order_list').appendChild(li);
     }
+    document.getElementById('text').value = '';
+};
 
-    // Add tasks
-    document.getElementById('btn_add').onclick = function() {
-        let input = document.getElementById('text').value.trim();
-        if (!input) return;
-        let items = input.split(';');
-        for (let item of items) {
-            let parts = item.split(',');
-            if (parts.length < 2) continue;
-            let content = parts[0].trim();
-            let category = parts[1].trim();
-            let li = document.createElement('li');
-            li.textContent = content;
-            li.className = getColorClass(category);
-
-            // Single click: toggle completed
-            li.onclick = function() {
-                li.classList.toggle('completed');
-                // Hide if completed and toggle is OFF
-                if (!showCompleted && li.classList.contains('completed')) {
-                    li.classList.add('hidden');
-                } else {
-                    li.classList.remove('hidden');
-                }
-            };
-
-            // Double click: confirm and delete
-            li.ondblclick = function() {
-                if (confirm("Delete this task?")) {
-                    li.remove();
-                }
-            };
-
-            document.getElementById('order_list').appendChild(li);
-        }
-        document.getElementById('text').value = '';
-    };
-
-    // Toggle completed tasks
-    let showCompleted = true;
-    document.getElementById('btn_hide').onclick = function() {
-        showCompleted = !showCompleted;
-        let lis = document.getElementById('order_list').children;
-        for (let li of lis) {
-            if (li.classList.contains('completed')) {
-                if (showCompleted) {
-                    li.classList.remove('hidden');
-                } else {
-                    li.classList.add('hidden');
-                }
+let showCompleted = true;
+document.getElementById('btn_hide').onclick = function() {
+    showCompleted = !showCompleted;
+    let lis = document.getElementById('order_list').children;
+    for (let li of lis) {
+        if (li.classList.contains('completed')) {
+            if (showCompleted) {
+                li.classList.remove('hidden');
+            } else {
+                li.classList.add('hidden');
             }
         }
-    };
+    }
+};
 
-    // Email function (bonus)
-    document.getElementById('btn_email').onclick = function() {
-        let email = "your-email@ln.edu.hk"; // Change to your email!
-        let tasks = [];
-        let lis = document.getElementById('order_list').children;
-        for (let li of lis) {
-            let status = li.classList.contains('completed') ? "[Completed]" : "[Pending]";
-            tasks.push(li.textContent + " " + status);
-        }
-        let subject = encodeURIComponent("My ToDo List");
-        let body = encodeURIComponent(tasks.join('\n'));
-        window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
-    };
+document.getElementById('btn_email').onclick = function() {
+    let email = "your-email@ln.edu.hk"; // Change to your email!
+    let tasks = [];
+    let lis = document.getElementById('order_list').children;
+    for (let li of lis) {
+        let status = li.classList.contains('completed') ? "[Completed]" : "[Pending]";
+        tasks.push(li.textContent + " " + status);
+    }
+    let subject = encodeURIComponent("My ToDo List");
+    let body = encodeURIComponent(tasks.join('\n'));
+    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+};
 </script>
 </body>
 </html>
-
